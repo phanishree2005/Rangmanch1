@@ -22,17 +22,47 @@ import {
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login, isLoading, error, clearError } = useAuthStore();
+  const { login, sendEmailOtp, verifyEmailOtp, isLoading, error, clearError } = useAuthStore();
 
+  const [authMode, setAuthMode] = useState<"password" | "otp">("password");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpStatus, setOtpStatus] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError("");
+    setOtpStatus("");
     clearError();
+
+    if (authMode === "otp") {
+      if (!email.trim()) {
+        setFormError("Please enter your email address to receive an OTP.");
+        return;
+      }
+      if (!otpSent) {
+        const sent = await sendEmailOtp(email);
+        if (sent) {
+          setOtpSent(true);
+          setOtpStatus(`Real OTP sent to ${email.trim()}. Check your inbox (and spam folder).`);
+        }
+        return;
+      }
+      if (!otpCode.trim()) {
+        setFormError("Please enter the 6-digit OTP code from your email.");
+        return;
+      }
+      const verified = await verifyEmailOtp(email, otpCode);
+      if (verified) {
+        const user = useAuthStore.getState().user;
+        router.push(user ? getDashboardRoute(user.role) : "/");
+      }
+      return;
+    }
 
     if (!email.trim() || !password) {
       setFormError("Please provide both your registered email address and password.");
@@ -340,6 +370,85 @@ export default function LoginPage() {
 
             {/* Form Body */}
             <div style={{ padding: "32px 36px", flex: 1, display: "flex", flexDirection: "column" }}>
+              {/* Auth Mode Switcher */}
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: "8px",
+                  padding: "4px",
+                  borderRadius: "12px",
+                  backgroundColor: "#06060b",
+                  border: "1px solid rgba(255,255,255,0.08)",
+                  marginBottom: "20px",
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode("password");
+                    setFormError("");
+                    setOtpStatus("");
+                    clearError();
+                  }}
+                  style={{
+                    padding: "9px 12px",
+                    borderRadius: "9px",
+                    border: "none",
+                    cursor: "pointer",
+                    fontSize: "11px",
+                    fontFamily: "monospace",
+                    fontWeight: 700,
+                    letterSpacing: "0.08em",
+                    textTransform: "uppercase",
+                    backgroundColor: authMode === "password" ? "rgba(212,175,97,0.18)" : "transparent",
+                    color: authMode === "password" ? "#f4e2b8" : "#8a8a9a",
+                  }}
+                >
+                  Password Login
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode("otp");
+                    setFormError("");
+                    setOtpStatus("");
+                    clearError();
+                  }}
+                  style={{
+                    padding: "9px 12px",
+                    borderRadius: "9px",
+                    border: "none",
+                    cursor: "pointer",
+                    fontSize: "11px",
+                    fontFamily: "monospace",
+                    fontWeight: 700,
+                    letterSpacing: "0.08em",
+                    textTransform: "uppercase",
+                    backgroundColor: authMode === "otp" ? "rgba(52,211,153,0.16)" : "transparent",
+                    color: authMode === "otp" ? "#34d399" : "#8a8a9a",
+                  }}
+                >
+                  Email OTP (Live)
+                </button>
+              </div>
+
+              {otpStatus && (
+                <div
+                  style={{
+                    marginBottom: "20px",
+                    padding: "14px 16px",
+                    borderRadius: "12px",
+                    border: "1px solid rgba(52,211,153,0.35)",
+                    backgroundColor: "rgba(52,211,153,0.08)",
+                    fontSize: "12px",
+                    color: "#6ee7b7",
+                  }}
+                >
+                  {otpStatus}
+                </div>
+              )}
+
               {(formError || error) && (
                 <div
                   style={{
@@ -408,67 +517,136 @@ export default function LoginPage() {
                   </div>
                 </div>
 
-                {/* Password */}
-                <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <label
+                {/* Password or Email OTP Input */}
+                {authMode === "password" ? (
+                  <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <label
+                        style={{
+                          fontSize: "11px",
+                          fontFamily: "monospace",
+                          textTransform: "uppercase",
+                          letterSpacing: "0.15em",
+                          color: "#8a8a9a",
+                          fontWeight: 600,
+                        }}
+                      >
+                        Password
+                      </label>
+                      <span style={{ fontSize: "10px", fontFamily: "monospace", color: "#606070" }}>
+                        DEMO: <strong style={{ color: "#d4af61" }}>demo1234</strong>
+                      </span>
+                    </div>
+                    <div
                       style={{
-                        fontSize: "11px",
-                        fontFamily: "monospace",
-                        textTransform: "uppercase",
-                        letterSpacing: "0.15em",
-                        color: "#8a8a9a",
-                        fontWeight: 600,
+                        display: "flex",
+                        alignItems: "center",
+                        backgroundColor: "#050508",
+                        border: "1px solid rgba(255,255,255,0.14)",
+                        borderRadius: "12px",
+                        padding: "4px 14px",
+                        transition: "border-color 0.2s ease",
                       }}
                     >
-                      Password
-                    </label>
-                    <span style={{ fontSize: "10px", fontFamily: "monospace", color: "#606070" }}>
-                      DEMO: <strong style={{ color: "#d4af61" }}>demo1234</strong>
-                    </span>
+                      <Lock size={16} color="#d4af61" style={{ marginRight: "10px", flexShrink: 0 }} />
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="••••••••••••"
+                        style={{
+                          width: "100%",
+                          padding: "10px 0",
+                          backgroundColor: "transparent",
+                          border: "none",
+                          outline: "none",
+                          color: "#ffffff",
+                          fontSize: "14px",
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        style={{
+                          background: "none",
+                          border: "none",
+                          color: "#8a8a9a",
+                          cursor: "pointer",
+                          padding: "4px",
+                        }}
+                      >
+                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
                   </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      backgroundColor: "#050508",
-                      border: "1px solid rgba(255,255,255,0.14)",
-                      borderRadius: "12px",
-                      padding: "4px 14px",
-                      transition: "border-color 0.2s ease",
-                    }}
-                  >
-                    <Lock size={16} color="#d4af61" style={{ marginRight: "10px", flexShrink: 0 }} />
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••••••"
-                      style={{
-                        width: "100%",
-                        padding: "10px 0",
-                        backgroundColor: "transparent",
-                        border: "none",
-                        outline: "none",
-                        color: "#ffffff",
-                        fontSize: "14px",
-                      }}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      style={{
-                        background: "none",
-                        border: "none",
-                        color: "#8a8a9a",
-                        cursor: "pointer",
-                        padding: "4px",
-                      }}
-                    >
-                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  </div>
-                </div>
+                ) : (
+                  otpSent && (
+                    <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                        <label
+                          style={{
+                            fontSize: "11px",
+                            fontFamily: "monospace",
+                            textTransform: "uppercase",
+                            letterSpacing: "0.15em",
+                            color: "#34d399",
+                            fontWeight: 600,
+                          }}
+                        >
+                          6-Digit Email OTP Code
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOtpSent(false);
+                            setOtpCode("");
+                            setOtpStatus("");
+                          }}
+                          style={{
+                            background: "none",
+                            border: "none",
+                            color: "#d4af61",
+                            fontSize: "10px",
+                            fontFamily: "monospace",
+                            cursor: "pointer",
+                          }}
+                        >
+                          CHANGE / RESEND
+                        </button>
+                      </div>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          backgroundColor: "#050508",
+                          border: "1px solid rgba(52,211,153,0.4)",
+                          borderRadius: "12px",
+                          padding: "4px 14px",
+                        }}
+                      >
+                        <LockKeyhole size={16} color="#34d399" style={{ marginRight: "10px", flexShrink: 0 }} />
+                        <input
+                          type="text"
+                          value={otpCode}
+                          onChange={(e) => setOtpCode(e.target.value)}
+                          placeholder="Enter 6-digit OTP from email"
+                          maxLength={8}
+                          style={{
+                            width: "100%",
+                            padding: "10px 0",
+                            backgroundColor: "transparent",
+                            border: "none",
+                            outline: "none",
+                            color: "#ffffff",
+                            fontSize: "15px",
+                            letterSpacing: "0.2em",
+                            fontFamily: "monospace",
+                          }}
+                        />
+                      </div>
+                    </div>
+                  )
+                )}
 
                 {/* Submit Button */}
                 <button
@@ -484,7 +662,13 @@ export default function LoginPage() {
                     marginTop: "8px",
                   }}
                 >
-                  {isLoading ? "AUTHENTICATING..." : "SIGN IN"}
+                  {isLoading
+                    ? "AUTHENTICATING..."
+                    : authMode === "otp"
+                    ? otpSent
+                      ? "VERIFY OTP & SIGN IN"
+                      : "SEND REAL EMAIL OTP"
+                    : "SIGN IN"}
                   <ArrowRight size={14} />
                 </button>
               </form>

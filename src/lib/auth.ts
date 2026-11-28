@@ -73,6 +73,8 @@ interface AuthState {
   isLoading: boolean;
   error: string | null;
   login: (email: string, password: string) => Promise<boolean>;
+  sendEmailOtp: (email: string) => Promise<boolean>;
+  verifyEmailOtp: (email: string, token: string) => Promise<boolean>;
   signup: (data: { name: string; email: string; password: string; role: UserRole }) => Promise<boolean>;
   logout: () => void;
   updateUser: (updates: Partial<User>) => void;
@@ -145,6 +147,61 @@ export const useAuthStore = create<AuthState>()(
           error: "Invalid email or password. You can use any demo credential listed below.",
         });
         return false;
+      },
+
+      sendEmailOtp: async (email: string) => {
+        set({ isLoading: true, error: null });
+        const cleanEmail = email.trim().toLowerCase();
+        const supabase = getSupabaseClient();
+        if (!supabase) {
+          set({ isLoading: false, error: "Supabase Auth is not configured." });
+          return false;
+        }
+        const { error } = await supabase.auth.signInWithOtp({
+          email: cleanEmail,
+          options: { shouldCreateUser: true },
+        });
+        if (error) {
+          set({ isLoading: false, error: error.message });
+          return false;
+        }
+        set({ isLoading: false, error: null });
+        return true;
+      },
+
+      verifyEmailOtp: async (email: string, token: string) => {
+        set({ isLoading: true, error: null });
+        const cleanEmail = email.trim().toLowerCase();
+        const supabase = getSupabaseClient();
+        if (!supabase) {
+          set({ isLoading: false, error: "Supabase Auth is not configured." });
+          return false;
+        }
+        const { data, error } = await supabase.auth.verifyOtp({
+          email: cleanEmail,
+          token: token.trim(),
+          type: "email",
+        });
+        if (error || !data.user) {
+          set({ isLoading: false, error: error?.message || "Invalid or expired OTP code." });
+          return false;
+        }
+        const meta = data.user.user_metadata || {};
+        const supaUser: User = {
+          id: data.user.id,
+          email: data.user.email || cleanEmail,
+          role: (meta.role as UserRole) || "talent",
+          name: meta.name || cleanEmail.split("@")[0],
+          verified: true,
+          createdAt: data.user.created_at,
+        };
+        fetch("/api/auth/sync-profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(supaUser),
+        }).catch(() => {});
+        set({ user: supaUser, isLoading: false, error: null });
+        return true;
       },
 
       signup: async ({ name, email, password, role }) => {
