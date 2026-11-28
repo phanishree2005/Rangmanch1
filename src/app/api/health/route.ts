@@ -16,6 +16,8 @@ export async function GET() {
   const cashfreePgConfigured = Boolean(
     process.env.CASHFREE_PG_CLIENT_ID && process.env.CASHFREE_PG_CLIENT_SECRET
   );
+  const resendConfigured = Boolean(process.env.RESEND_API_KEY);
+  const geminiConfigured = Boolean(process.env.GEMINI_API_KEY);
 
   let supabaseReachable = false;
   if (supabaseConfigured) {
@@ -53,6 +55,12 @@ export async function GET() {
       cashfreePaymentGateway: {
         configured: cashfreePgConfigured,
         env: "sandbox",
+      },
+      resendEmail: {
+        configured: resendConfigured,
+      },
+      geminiAi: {
+        configured: geminiConfigured,
       },
     },
   });
