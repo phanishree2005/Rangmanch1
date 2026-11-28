@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import nodemailer from "nodemailer";
 
 export async function POST(req: Request) {
   try {
@@ -17,10 +18,39 @@ export async function POST(req: Request) {
       );
     }
 
+    // 1. Prefer Nodemailer (Gmail SMTP) when SMTP_USER + SMTP_PASS are configured (delivers to ANY email)
+    const smtpUser = process.env.SMTP_USER;
+    const smtpPass = process.env.SMTP_PASS;
+    if (smtpUser && smtpPass && !smtpPass.includes("your_gmail_app_password")) {
+      const transporter = nodemailer.createTransport({
+        service: "gmail",
+        auth: {
+          user: smtpUser,
+          pass: smtpPass,
+        },
+      });
+
+      const info = await transporter.sendMail({
+        from: `"Rangmanch Studio" <${smtpUser}>`,
+        to,
+        subject,
+        html,
+      });
+
+      return NextResponse.json({
+        ok: true,
+        provider: "nodemailer_gmail",
+        id: info.messageId,
+        to,
+        subject,
+      });
+    }
+
+    // 2. Fallback to Resend API
     const apiKey = process.env.RESEND_API_KEY;
     if (!apiKey) {
       return NextResponse.json(
-        { error: "RESEND_API_KEY is not configured." },
+        { error: "Neither SMTP_USER/SMTP_PASS nor RESEND_API_KEY is configured." },
         { status: 500 }
       );
     }
@@ -49,11 +79,13 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       ok: true,
+      provider: "resend",
       id: data.id,
       to,
       subject,
     });
-  } catch {
-    return NextResponse.json({ error: "Failed to send email." }, { status: 500 });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to send email.";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
