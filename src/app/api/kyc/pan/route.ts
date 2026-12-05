@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import crypto from "crypto";
+import { prisma } from "@/lib/prisma";
+import { checkRateLimit } from "@/lib/apiGuard";
 
 const CASHFREE_BASE =
   process.env.CASHFREE_ENV === "production"
@@ -6,6 +9,9 @@ const CASHFREE_BASE =
     : "https://sandbox.cashfree.com/verification";
 
 export async function POST(req: Request) {
+  const limited = checkRateLimit(req, "kyc_pan", 15, 60_000);
+  if (limited) return limited;
+
   try {
     const body = await req.json();
     const pan = String(body.pan || "").trim().toUpperCase();
@@ -20,6 +26,9 @@ export async function POST(req: Request) {
 
     const clientId = process.env.KYC_API_KEY;
     const clientSecret = process.env.KYC_API_SECRET;
+    let mode = "cashfree_sandbox_fallback";
+    let registeredName = name || "Verified Taxpayer";
+    let panType = "Individual";
 
     if (clientId && clientSecret) {
       try {
@@ -35,27 +44,41 @@ export async function POST(req: Request) {
 
         const data = await response.json();
         if (response.ok && data?.valid) {
-          return NextResponse.json({
-            ok: true,
-            mode: "cashfree_live_sandbox",
-            panNumber: data.pan || pan,
-            registeredName: data.registered_name || name || "Verified Taxpayer",
-            panType: data.type || "Individual",
-            tdsCategory: "Section 194J (10%)",
-            status: "verified",
-          });
+          mode = "cashfree_live_sandbox";
+          registeredName = data.registered_name || registeredName;
+          panType = data.type || panType;
         }
       } catch {
         // Fallback below
       }
     }
 
+    const maskedPan = `XXXXX${pan.slice(5)}`;
+    const certHash =
+      "sha256-" +
+      crypto.createHash("sha256").update(`${maskedPan}|${registeredName}|${Date.now()}`).digest("hex");
+
+    try {
+      await prisma.kycVerification.create({
+        data: {
+          provider: "cashfree",
+          docType: "pan",
+          maskedNumber: maskedPan,
+          verifiedName: registeredName,
+          certificateHash: certHash,
+          status: "verified",
+        },
+      });
+    } catch {
+      // Non-blocking if DB is paused
+    }
+
     return NextResponse.json({
       ok: true,
-      mode: "cashfree_sandbox_fallback",
+      mode,
       panNumber: pan,
-      registeredName: name || "Verified Taxpayer",
-      panType: "Individual",
+      registeredName,
+      panType,
       tdsCategory: "Section 194J (10%)",
       status: "verified",
     });

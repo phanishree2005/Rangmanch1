@@ -307,13 +307,19 @@ export function PANVerificationModal({
   const [done, setDone] = useState(false);
   const [record, setRecord] = useState<PANVerificationRecord | null>(null);
 
-  const submit = () => {
+  const submit = async () => {
     setLoading(true);
-    setTimeout(() => {
+    try {
+      const res = await fetch("/api/kyc/pan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pan, name }),
+      });
+      const data = await res.json();
       const r: PANVerificationRecord = {
         recordId: `PAN-${Date.now()}`,
-        panNumber: pan.toUpperCase(),
-        verifiedName: name,
+        panNumber: (data?.panNumber || pan).toUpperCase(),
+        verifiedName: data?.registeredName || name,
         panStatus: "active",
         tdsCategory: category as "individual",
         tdsRate: form15AB ? 2 : 10,
@@ -323,9 +329,10 @@ export function PANVerificationModal({
       };
       setRecord(r);
       setDone(true);
-      setLoading(false);
       onSuccess?.(r);
-    }, 1800);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

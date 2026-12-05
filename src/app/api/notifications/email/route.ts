@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { checkRateLimit } from "@/lib/apiGuard";
 
 export async function POST(req: Request) {
+  const limited = checkRateLimit(req, "email_notify", 15, 60_000);
+  if (limited) return limited;
+
   try {
     const body = await req.json();
     const to = String(body.to || "").trim();

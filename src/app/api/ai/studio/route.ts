@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
+import { checkRateLimit } from "@/lib/apiGuard";
 
 export async function POST(req: Request) {
+  const limited = checkRateLimit(req, "gemini_ai", 25, 60_000);
+  if (limited) return limited;
+
   try {
     const body = await req.json();
     const prompt = String(body.prompt || "").trim();
