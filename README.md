@@ -168,11 +168,6 @@ npm run build          # ✓ Production Next.js 16 Turbopack build (24/24 routes
 
 ## 🤝 Contributors
 
-<a href="https://github.com/jadhavshivam27-lgtm">
-  <img src="https://img.shields.io/badge/Shivam_Jadhav-Maintainer-d4af61?style=flat-square&logo=github" />
-</a>
-<a href="https://github.com/phanishree2005">
-  <img src="https://img.shields.io/badge/Phanishree_N-Core_Developer-34d399?style=flat-square&logo=github" />
-</a>
+<a href="https://github.com/jadhavshivam27-lgtm"><img src="https://img.shields.io/badge/Shivam_Jadhav-Co--Founder_%26_Lead_Architect-d4af61?style=for-the-badge&logo=github" alt="Shivam Jadhav" /></a>&nbsp;&nbsp;<a href="https://github.com/phanishree2005"><img src="https://img.shields.io/badge/Phanishree_N-Co--Founder_%26_Full--Stack_Lead-34d399?style=for-the-badge&logo=github" alt="Phanishree N" /></a>
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:d4af61,50:18140c,100:040406&height=90&section=footer" width="100%" alt="Rangmanch Footer" />
