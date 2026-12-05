@@ -90,6 +90,11 @@ import RegionalLipSyncDubStudioModal from "@/components/RegionalLipSyncDubStudio
 import DroneAerialPyroClearanceModal from "@/components/DroneAerialPyroClearanceModal";
 import MusicCueSheetIprsModal from "@/components/MusicCueSheetIprsModal";
 import BoxOfficeFootfallPredictorModal from "@/components/BoxOfficeFootfallPredictorModal";
+import SelfTapeVideoAuditModal from "@/components/SelfTapeVideoAuditModal";
+import LiveCallbackDispatcherModal from "@/components/LiveCallbackDispatcherModal";
+import CbfcCensorComplianceModal from "@/components/CbfcCensorComplianceModal";
+import EnterpriseCinemaSuiteModal from "@/components/EnterpriseCinemaSuiteModal";
+import { ENTERPRISE_FEATURES_116_TO_135, type EnterpriseFeatureSpec } from "@/lib/enterpriseFeatures";
 import {
   Camera,
   Landmark,
@@ -122,6 +127,7 @@ import {
   CreditCard,
   Kanban,
   Send,
+  Mail,
   PieChart,
   Video,
   PhoneCall,
@@ -389,7 +395,7 @@ const STUDIO_PROJECTS = [
 ];
 
 const PHASES = [
-  { id: "all", label: "All 85 Tools", count: 85, modules: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] },
+  { id: "all", label: "All 108 Tools", count: 108, modules: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25] },
   { id: "pre_prod", label: "Pre-Production & Packaging", count: 8, modules: [3, 4] },
   { id: "auditions", label: "Casting & Callback Suite", count: 16, modules: [5, 6, 7] },
   { id: "legal_studio", label: "Guild Contracts & AI Studio", count: 10, modules: [8, 9] },
@@ -402,6 +408,8 @@ const PHASES = [
   { id: "crypto_dit_waterfall", label: "Smart Legal, DIT & Waterfall", count: 4, modules: [18] },
   { id: "virtual_prod_metaverse", label: "Virtual Production & Ancillary IP", count: 5, modules: [19] },
   { id: "screenplay_ip_boxoffice", label: "Screenplay IP, Voice Shield & Box Office", count: 6, modules: [20] },
+  { id: "audition_cbfc_lab", label: "Self-Tape AI, Callbacks & CBFC", count: 3, modules: [21] },
+  { id: "optics_art_ott_esg", label: "Optics, Art, OTT & ESG Suite (116–135)", count: 20, modules: [22, 23, 24, 25] },
 ];
 
 const ROLE_GENDERS = [
@@ -553,6 +561,12 @@ export default function CastingCallsPage() {
   const [isDroneClearanceOpen, setIsDroneClearanceOpen] = useState(false);
   const [isMusicCueIprsOpen, setIsMusicCueIprsOpen] = useState(false);
   const [isBoxOfficePredictorOpen, setIsBoxOfficePredictorOpen] = useState(false);
+  // Module 21: AI Audition Video Lab, Live Callback Dispatcher & CBFC Censor Compliance (Features #113 - #115)
+  const [isSelfTapeAuditOpen, setIsSelfTapeAuditOpen] = useState(false);
+  const [isCallbackDispatcherOpen, setIsCallbackDispatcherOpen] = useState(false);
+  const [isCbfcComplianceOpen, setIsCbfcComplianceOpen] = useState(false);
+  // Modules 22–25: Features #116–#135
+  const [activeEnterpriseFeature, setActiveEnterpriseFeature] = useState<EnterpriseFeatureSpec | null>(null);
 
   // Spotlight Command+K Quick Launcher State
   const [isCommandKOpen, setIsCommandKOpen] = useState(false);
@@ -603,7 +617,15 @@ export default function CastingCallsPage() {
       case "drone_clearance": setIsDroneClearanceOpen(true); break;
       case "music_cue_iprs": setIsMusicCueIprsOpen(true); break;
       case "boxoffice_predictor": setIsBoxOfficePredictorOpen(true); break;
-      default: setActivePortalTab("director_suite"); break;
+      case "self_tape_audit": setIsSelfTapeAuditOpen(true); break;
+      case "callback_dispatcher": setIsCallbackDispatcherOpen(true); break;
+      case "cbfc_compliance": setIsCbfcComplianceOpen(true); break;
+      default: {
+        const matched = ENTERPRISE_FEATURES_116_TO_135.find((f) => f.actionKey === actionKey);
+        if (matched) setActiveEnterpriseFeature(matched);
+        else setActivePortalTab("director_suite");
+        break;
+      }
     }
   };
 
@@ -845,7 +867,7 @@ export default function CastingCallsPage() {
                 }}
               >
                 <span>🎬</span>
-                <span>STUDIO DIRECTOR SUITE (85 TOOLS)</span>
+                <span>STUDIO DIRECTOR SUITE (108 TOOLS)</span>
                 {activePortalTab === "director_suite" && (
                   <span
                     style={{
@@ -12246,7 +12268,6 @@ export default function CastingCallsPage() {
                   flexDirection: "column",
                   justifyContent: "space-between",
                   boxShadow: "0 8px 30px rgba(0,0,0,0.5)",
-                  transition: "all 0.25s ease",
                 }}
               >
                 <div>
@@ -12455,6 +12476,231 @@ export default function CastingCallsPage() {
             </div>
           </section>
           )}
+
+          {/* ══════════════════════════════════════════════════════════════
+              MODULE 21: AI AUDITION VIDEO LAB, LIVE CALLBACK DISPATCHER & CBFC COMPLIANCE (Features 113-115)
+          ══════════════════════════════════════════════════════════════ */}
+          {(activePortalTab === "director_suite" || activePortalTab === "all") &&
+           isModuleVisible(21, "self tape video audit framing eye line lufs audio callback email resend nodemailer cbfc censor board compliance gemini") && (
+          <section
+            style={{
+              marginBottom: "36px",
+              padding: "28px",
+              borderRadius: "24px",
+              backgroundColor: "rgba(10, 10, 18, 0.7)",
+              border: "1px solid rgba(52, 211, 153, 0.22)",
+              boxShadow: "0 10px 40px rgba(0,0,0,0.6)",
+              backdropFilter: "blur(12px)",
+            }}
+          >
+            <div style={{ marginBottom: "24px" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "12px", marginBottom: "8px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                  <span style={{ fontSize: "10px", fontFamily: "monospace", fontWeight: 800, padding: "4px 10px", borderRadius: "999px", backgroundColor: "rgba(52, 211, 153, 0.16)", color: "#6ee7b7", border: "1px solid rgba(52, 211, 153, 0.4)" }}>
+                    MODULE 21
+                  </span>
+                  <span style={{ fontSize: "11px", fontFamily: "monospace", color: "#d4af61", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 700 }}>
+                    SELF-TAPE AI LAB • LIVE EMAIL CALLBACKS • CBFC CENSOR SUITE
+                  </span>
+                </div>
+                <span style={{ fontSize: "10px", fontFamily: "monospace", color: "#9ca3af" }}>
+                  FEATURES #113 – #115 • LIVE API INTEGRATED
+                </span>
+              </div>
+              <h2 className="font-cinema" style={{ fontSize: "22px", fontWeight: 800, color: "#ffffff", margin: "0 0 6px 0" }}>
+                Audition Video Auditor, Live Callback Dispatcher &amp; CBFC Compliance
+              </h2>
+              <p style={{ fontSize: "13px", color: "#8e8e9e", margin: 0, maxWidth: "820px", lineHeight: 1.5 }}>
+                Audit performer self-tapes for framing and LUFS loudness, dispatch real HTML callback invitations via Resend/Nodemailer, and run Gemini AI CBFC pre-certification scans.
+              </p>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))", gap: "20px" }}>
+              {/* FEATURE 113 */}
+              <div style={{ borderRadius: "18px", backgroundColor: "rgba(18, 18, 28, 0.85)", border: "1px solid rgba(212, 175, 97, 0.28)", padding: "24px", display: "flex", flexDirection: "column", justifyContent: "space-between", boxShadow: "0 8px 30px rgba(0,0,0,0.5)" }}>
+                <div>
+                  <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px", marginBottom: "14px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                      <div style={{ width: "46px", height: "46px", borderRadius: "12px", background: "rgba(212, 175, 97, 0.16)", border: "1px solid rgba(212, 175, 97, 0.4)", display: "flex", alignItems: "center", justifyContent: "center", color: "#d4af61", flexShrink: 0 }}>
+                        <Video size={20} />
+                      </div>
+                      <h3 className="font-cinema" style={{ fontSize: "16px", fontWeight: 700, color: "#ffffff", margin: 0 }}>
+                        AI Self-Tape Framing, Eye-Line &amp; Audio Auditor
+                      </h3>
+                    </div>
+                    <span style={{ fontSize: "9px", fontFamily: "monospace", padding: "4px 8px", borderRadius: "999px", backgroundColor: "rgba(212, 175, 97, 0.15)", color: "#fde68a", border: "1px solid rgba(212, 175, 97, 0.3)", fontWeight: 700, whiteSpace: "nowrap" }}>
+                      FEATURE 113
+                    </span>
+                  </div>
+                  <p style={{ fontSize: "13px", color: "#9ca3af", lineHeight: 1.6, marginBottom: "18px" }}>
+                    Evaluates 4K/1080p headroom, camera lens eye-line offset, and ITU-R BS.1770 LUFS dialogue loudness before submission to directors.
+                  </p>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: "14px" }}>
+                  <span style={{ fontSize: "11px", color: "#606070", fontFamily: "monospace" }}>ITU-R BS.1770 Spec</span>
+                  <button onClick={() => setIsSelfTapeAuditOpen(true)} className="btn-cinema-gold" style={{ height: "36px", padding: "0 16px", fontSize: "11px", borderRadius: "999px" }}>
+                    AUDIT SELF-TAPE ➔
+                  </button>
+                </div>
+              </div>
+
+              {/* FEATURE 114 */}
+              <div style={{ borderRadius: "18px", backgroundColor: "rgba(18, 18, 28, 0.85)", border: "1px solid rgba(52, 211, 153, 0.28)", padding: "24px", display: "flex", flexDirection: "column", justifyContent: "space-between", boxShadow: "0 8px 30px rgba(0,0,0,0.5)" }}>
+                <div>
+                  <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px", marginBottom: "14px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                      <div style={{ width: "46px", height: "46px", borderRadius: "12px", background: "rgba(52, 211, 153, 0.16)", border: "1px solid rgba(52, 211, 153, 0.4)", display: "flex", alignItems: "center", justifyContent: "center", color: "#34d399", flexShrink: 0 }}>
+                        <Mail size={20} />
+                      </div>
+                      <h3 className="font-cinema" style={{ fontSize: "16px", fontWeight: 700, color: "#ffffff", margin: 0 }}>
+                        Live Audition Callback &amp; Shortlist Dispatcher
+                      </h3>
+                    </div>
+                    <span style={{ fontSize: "9px", fontFamily: "monospace", padding: "4px 8px", borderRadius: "999px", backgroundColor: "rgba(52, 211, 153, 0.15)", color: "#6ee7b7", border: "1px solid rgba(52, 211, 153, 0.3)", fontWeight: 700, whiteSpace: "nowrap" }}>
+                      FEATURE 114
+                    </span>
+                  </div>
+                  <p style={{ fontSize: "13px", color: "#9ca3af", lineHeight: 1.6, marginBottom: "18px" }}>
+                    Dispatches real formatted callback invitations and studio venue slots directly to shortlisted actors via Resend &amp; Nodemailer Gmail SMTP.
+                  </p>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: "14px" }}>
+                  <span style={{ fontSize: "11px", color: "#606070", fontFamily: "monospace" }}>Live Email API</span>
+                  <button onClick={() => setIsCallbackDispatcherOpen(true)} className="btn-cinema-gold" style={{ height: "36px", padding: "0 16px", fontSize: "11px", borderRadius: "999px", backgroundColor: "rgba(52, 211, 153, 0.18)", borderColor: "rgba(52, 211, 153, 0.5)", color: "#6ee7b7" }}>
+                    SEND CALLBACK ➔
+                  </button>
+                </div>
+              </div>
+
+              {/* FEATURE 115 */}
+              <div style={{ borderRadius: "18px", backgroundColor: "rgba(18, 18, 28, 0.85)", border: "1px solid rgba(96, 165, 250, 0.28)", padding: "24px", display: "flex", flexDirection: "column", justifyContent: "space-between", boxShadow: "0 8px 30px rgba(0,0,0,0.5)" }}>
+                <div>
+                  <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px", marginBottom: "14px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                      <div style={{ width: "46px", height: "46px", borderRadius: "12px", background: "rgba(96, 165, 250, 0.16)", border: "1px solid rgba(96, 165, 250, 0.4)", display: "flex", alignItems: "center", justifyContent: "center", color: "#60a5fa", flexShrink: 0 }}>
+                        <ShieldCheck size={20} />
+                      </div>
+                      <h3 className="font-cinema" style={{ fontSize: "16px", fontWeight: 700, color: "#ffffff", margin: 0 }}>
+                        CBFC Censor Board Pre-Certification Analyzer
+                      </h3>
+                    </div>
+                    <span style={{ fontSize: "9px", fontFamily: "monospace", padding: "4px 8px", borderRadius: "999px", backgroundColor: "rgba(96, 165, 250, 0.15)", color: "#93c5fd", border: "1px solid rgba(96, 165, 250, 0.3)", fontWeight: 700, whiteSpace: "nowrap" }}>
+                      FEATURE 115
+                    </span>
+                  </div>
+                  <p style={{ fontSize: "13px", color: "#9ca3af", lineHeight: 1.6, marginBottom: "18px" }}>
+                    Runs live Gemini 2.5 Flash AI scans against CBFC 2024 U / UA 7+ / UA 13+ / UA 16+ / A rating rules, anti-tobacco scrolls, and AWBI NOCs.
+                  </p>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: "14px" }}>
+                  <span style={{ fontSize: "11px", color: "#606070", fontFamily: "monospace" }}>Gemini AI + CBFC 2024</span>
+                  <button onClick={() => setIsCbfcComplianceOpen(true)} className="btn-cinema-gold" style={{ height: "36px", padding: "0 16px", fontSize: "11px", borderRadius: "999px", backgroundColor: "rgba(96, 165, 250, 0.18)", borderColor: "rgba(96, 165, 250, 0.5)", color: "#93c5fd" }}>
+                    SCAN CBFC RULES ➔
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+          )}
+
+          {/* ══════════════════════════════════════════════════════════════
+              MODULES 22–25: OPTICS, ART & PROPS, OTT SYNDICATION & GREEN ESG (Features 116–135)
+          ══════════════════════════════════════════════════════════════ */}
+          {(activePortalTab === "director_suite" || activePortalTab === "all") &&
+            [22, 23, 24, 25].map((modNum) => {
+              const modFeatures = ENTERPRISE_FEATURES_116_TO_135.filter((f) => f.module === modNum);
+              const modTitle = modFeatures[0]?.moduleTitle || "";
+              const modKeywords = modFeatures.map((f) => f.keywords).join(" ");
+              if (!isModuleVisible(modNum, modKeywords)) return null;
+              return (
+                <section
+                  key={`module-${modNum}`}
+                  style={{
+                    marginBottom: "36px",
+                    padding: "28px",
+                    borderRadius: "24px",
+                    backgroundColor: "rgba(10, 10, 18, 0.7)",
+                    border: "1px solid rgba(212, 175, 97, 0.22)",
+                    boxShadow: "0 10px 40px rgba(0,0,0,0.6)",
+                    backdropFilter: "blur(12px)",
+                  }}
+                >
+                  <div style={{ marginBottom: "24px" }}>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "12px", marginBottom: "8px" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                        <span style={{ fontSize: "10px", fontFamily: "monospace", fontWeight: 800, padding: "4px 10px", borderRadius: "999px", backgroundColor: "rgba(212, 175, 97, 0.16)", color: "#fde68a", border: "1px solid rgba(212, 175, 97, 0.4)" }}>
+                          MODULE {modNum}
+                        </span>
+                        <span style={{ fontSize: "11px", fontFamily: "monospace", color: "#d4af61", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 700 }}>
+                          {modTitle.toUpperCase()}
+                        </span>
+                      </div>
+                      <span style={{ fontSize: "10px", fontFamily: "monospace", color: "#9ca3af" }}>
+                        FEATURES #{modFeatures[0]?.id} – #{modFeatures[modFeatures.length - 1]?.id} • GEMINI AI ENABLED
+                      </span>
+                    </div>
+                    <h2 className="font-cinema" style={{ fontSize: "22px", fontWeight: 800, color: "#ffffff", margin: 0 }}>
+                      {modTitle}
+                    </h2>
+                  </div>
+
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))", gap: "20px" }}>
+                    {modFeatures.map((feat) => (
+                      <div
+                        key={feat.id}
+                        style={{
+                          borderRadius: "18px",
+                          backgroundColor: "rgba(18, 18, 28, 0.85)",
+                          border: `1px solid ${feat.accentColor}44`,
+                          padding: "24px",
+                          display: "flex",
+                          flexDirection: "column",
+                          justifyContent: "space-between",
+                          boxShadow: "0 8px 30px rgba(0,0,0,0.5)",
+                        }}
+                      >
+                        <div>
+                          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px", marginBottom: "14px" }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                              <div style={{ width: "44px", height: "44px", borderRadius: "12px", background: `${feat.accentColor}22`, border: `1px solid ${feat.accentColor}66`, display: "flex", alignItems: "center", justifyContent: "center", color: feat.accentColor, flexShrink: 0 }}>
+                                <Sparkles size={19} />
+                              </div>
+                              <h3 className="font-cinema" style={{ fontSize: "16px", fontWeight: 700, color: "#ffffff", margin: 0 }}>
+                                {feat.title}
+                              </h3>
+                            </div>
+                            <span style={{ fontSize: "9px", fontFamily: "monospace", padding: "4px 8px", borderRadius: "999px", backgroundColor: `${feat.accentColor}20`, color: feat.accentColor, border: `1px solid ${feat.accentColor}44`, fontWeight: 700, whiteSpace: "nowrap" }}>
+                              {feat.badge}
+                            </span>
+                          </div>
+                          <p style={{ fontSize: "13px", color: "#9ca3af", lineHeight: 1.6, marginBottom: "18px" }}>
+                            {feat.description}
+                          </p>
+                        </div>
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: "14px" }}>
+                          <span style={{ fontSize: "11px", color: "#606070", fontFamily: "monospace" }}>{feat.specTag}</span>
+                          <button
+                            onClick={() => setActiveEnterpriseFeature(feat)}
+                            className="btn-cinema-gold"
+                            style={{
+                              height: "36px",
+                              padding: "0 16px",
+                              fontSize: "11px",
+                              borderRadius: "999px",
+                              backgroundColor: `${feat.accentColor}22`,
+                              borderColor: `${feat.accentColor}77`,
+                              color: "#ffffff",
+                            }}
+                          >
+                            {feat.ctaLabel}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
 
           {/* ══════════════════════════════════════════════════════════════
               ACTOR CASTING CALLS PORTAL SECTION
@@ -13336,6 +13582,34 @@ export default function CastingCallsPage() {
       <BoxOfficeFootfallPredictorModal
         isOpen={isBoxOfficePredictorOpen}
         onClose={() => setIsBoxOfficePredictorOpen(false)}
+        defaultProject={selectedPitchProject}
+      />
+
+      {/* Feature #113: AI Self-Tape Framing, Eye-Line & Audio Quality Auditor Modal */}
+      <SelfTapeVideoAuditModal
+        isOpen={isSelfTapeAuditOpen}
+        onClose={() => setIsSelfTapeAuditOpen(false)}
+        defaultProject={selectedPitchProject}
+      />
+
+      {/* Feature #114: Live Audition Callback & Shortlist Email Dispatcher Modal */}
+      <LiveCallbackDispatcherModal
+        isOpen={isCallbackDispatcherOpen}
+        onClose={() => setIsCallbackDispatcherOpen(false)}
+        defaultProject={selectedPitchProject}
+      />
+
+      {/* Feature #115: CBFC Censor Board Pre-Certification & Cut Analyzer Modal */}
+      <CbfcCensorComplianceModal
+        isOpen={isCbfcComplianceOpen}
+        onClose={() => setIsCbfcComplianceOpen(false)}
+        defaultProject={selectedPitchProject}
+      />
+
+      {/* Features #116–#135: Universal Enterprise Cinema Suite Modal */}
+      <EnterpriseCinemaSuiteModal
+        feature={activeEnterpriseFeature}
+        onClose={() => setActiveEnterpriseFeature(null)}
         defaultProject={selectedPitchProject}
       />
 

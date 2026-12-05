@@ -16,6 +16,7 @@ import {
   HardDrive,
   Wand2,
 } from "lucide-react";
+import { ENTERPRISE_FEATURES_116_TO_135 } from "@/lib/enterpriseFeatures";
 
 export interface ToolItem {
   id: string;
@@ -69,6 +70,20 @@ export const ALL_STUDIO_TOOLS: ToolItem[] = [
   { id: "t-110", name: "On-Set Drone & Aerial Pyro Clearance Radar", module: 20, category: "Drone Logistics", actionKey: "drone_clearance", badge: "FEATURE 110", keywords: "dgca drone digital sky pyro altitude buffer airspace uin clearance aerial" },
   { id: "t-111", name: "Automated Music Cue Sheet & IPRS Royalty Engine", module: 20, category: "Music & Rights", actionKey: "music_cue_iprs", badge: "FEATURE 111", keywords: "music cue sheet iprs ppl ascap background score royalty acoustic fingerprint" },
   { id: "t-112", name: "Box Office Sentiment & Footfall Heatmap Predictor", module: 20, category: "Theatrical Analytics", actionKey: "boxoffice_predictor", badge: "FEATURE 112", keywords: "box office footfall opening day weekend gross multiplex single screen distributor recoupment" },
+  // Module 21: AI Audition Video Lab, Live Callback Dispatcher & CBFC Censor Compliance
+  { id: "t-113", name: "AI Self-Tape Framing, Eye-Line & Audio Auditor", module: 21, category: "Audition Lab", actionKey: "self_tape_audit", badge: "FEATURE 113", keywords: "self tape video audit framing eye line lufs audio quality audition readiness" },
+  { id: "t-114", name: "Live Audition Callback & Shortlist Email Dispatcher", module: 21, category: "Callbacks", actionKey: "callback_dispatcher", badge: "FEATURE 114", keywords: "callback email shortlist resend nodemailer audition invitation schedule" },
+  { id: "t-115", name: "CBFC Censor Board Pre-Certification & Cut Analyzer", module: 21, category: "Censor & Legal", actionKey: "cbfc_compliance", badge: "FEATURE 115", keywords: "cbfc censor board ua u certificate cuts tobacco scroll awbi gemini" },
+  // Modules 22–25: Features #116–#135
+  ...ENTERPRISE_FEATURES_116_TO_135.map((f) => ({
+    id: `t-${f.id}`,
+    name: f.title,
+    module: f.module,
+    category: f.category,
+    actionKey: f.actionKey,
+    badge: f.badge,
+    keywords: f.keywords,
+  })),
 ];
 
 interface CommandKModalProps {
