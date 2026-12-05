@@ -94,6 +94,7 @@ import SelfTapeVideoAuditModal from "@/components/SelfTapeVideoAuditModal";
 import LiveCallbackDispatcherModal from "@/components/LiveCallbackDispatcherModal";
 import CbfcCensorComplianceModal from "@/components/CbfcCensorComplianceModal";
 import EnterpriseCinemaSuiteModal from "@/components/EnterpriseCinemaSuiteModal";
+import PostCastingCallModal from "@/components/PostCastingCallModal";
 import { ENTERPRISE_FEATURES_116_TO_135, type EnterpriseFeatureSpec } from "@/lib/enterpriseFeatures";
 import {
   Camera,
@@ -567,6 +568,7 @@ export default function CastingCallsPage() {
   const [isCbfcComplianceOpen, setIsCbfcComplianceOpen] = useState(false);
   // Modules 22–25: Features #116–#135
   const [activeEnterpriseFeature, setActiveEnterpriseFeature] = useState<EnterpriseFeatureSpec | null>(null);
+  const [isPostCastingOpen, setIsPostCastingOpen] = useState(false);
 
   // Spotlight Command+K Quick Launcher State
   const [isCommandKOpen, setIsCommandKOpen] = useState(false);
@@ -878,6 +880,21 @@ export default function CastingCallsPage() {
                     }}
                   />
                 )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsPostCastingOpen(true)}
+                className="btn-cinema-gold"
+                style={{
+                  padding: "10px 16px",
+                  borderRadius: "10px",
+                  fontSize: "11px",
+                  fontFamily: "monospace",
+                  fontWeight: 800,
+                }}
+              >
+                + POST LIVE CASTING CALL
               </button>
 
               <button
@@ -13611,6 +13628,12 @@ export default function CastingCallsPage() {
         feature={activeEnterpriseFeature}
         onClose={() => setActiveEnterpriseFeature(null)}
         defaultProject={selectedPitchProject}
+      />
+
+      {/* Live Supabase Postgres Casting Call Publisher */}
+      <PostCastingCallModal
+        isOpen={isPostCastingOpen}
+        onClose={() => setIsPostCastingOpen(false)}
       />
 
       {/* Quick Audition Application Modal for Performers */}

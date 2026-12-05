@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "verify:suite": "node scripts/verify-suite.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
