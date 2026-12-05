@@ -55,3 +55,31 @@ model EscrowTransaction {
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 }
+
+model CastingCall {
+  id               String   @id @default(cuid())
+  title            String
+  project          String
+  studio           String
+  location         String
+  roleType         String
+  budget           String
+  description      String
+  deadline         String
+  escrowVerified   Boolean  @default(true)
+  createdAt        DateTime @default(now())
+
+  applications     CastingApplication[]
+}
+
+model CastingApplication {
+  id              String   @id @default(cuid())
+  castingCallId   String
+  castingCall     CastingCall @relation(fields: [castingCallId], references: [id], onDelete: Cascade)
+  applicantName   String
+  applicantEmail  String
+  portfolioUrl    String?
+  auditionNote    String?
+  status          String   @default("submitted") // "submitted" | "shortlisted" | "callback_sent"
+  createdAt       DateTime @default(now())
+}

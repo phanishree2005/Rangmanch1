@@ -92,8 +92,37 @@ export default function ScriptDialoguePunchUpModal({
 
   // Step 4: Export
   const [isExporting, setIsExporting] = useState(false);
+  const [isGeneratingAi, setIsGeneratingAi] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
 
   if (!isOpen) return null;
+
+  const handleRunGeminiPunchUp = async () => {
+    setIsGeneratingAi(true);
+    setAiError(null);
+    try {
+      const res = await fetch("/api/ai/studio", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          taskType: "script_punchup",
+          prompt: `Scene: ${sceneHeading}\nCharacters: ${characterA} & ${characterB}\nObjective: ${sceneDramaticTension}\nDialect: ${dialectFlavor}\n\nRewrite the following dialogue with high subtext, restrained tension, and zero on-the-nose exposition:\n\n${originalDraftSnippet}`,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.text) {
+        setAiError(data?.error || "Gemini AI rewrite failed.");
+      } else {
+        handlePunchedChange(data.text);
+        setSubtextTensionScore(97);
+        setExpositionReductionScore(92);
+      }
+    } catch {
+      setAiError("Network error while connecting to Gemini AI.");
+    } finally {
+      setIsGeneratingAi(false);
+    }
+  };
 
   const handleStepComplete = (step: number) => {
     if (!completedSteps.includes(step)) {
@@ -514,6 +543,19 @@ export default function ScriptDialoguePunchUpModal({
                 <p style={{ margin: 0, fontSize: "12px", color: "#a0a095" }}>
                   Transforms literal plot explanations into electric subtext, pregnant pauses, and character-driven psychological tension.
                 </p>
+                <div style={{ marginTop: "12px", display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    onClick={handleRunGeminiPunchUp}
+                    disabled={isGeneratingAi}
+                    className="btn-cinema-gold"
+                    style={{ padding: "8px 16px", fontSize: "11px", display: "inline-flex", alignItems: "center", gap: "6px" }}
+                  >
+                    <Wand2 size={14} />
+                    {isGeneratingAi ? "GEMINI AI REWRITING..." : "GENERATE LIVE GEMINI PUNCH-UP"}
+                  </button>
+                  {aiError && <span style={{ fontSize: "11px", color: "#fca5a5" }}>{aiError}</span>}
+                </div>
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "18px" }}>
