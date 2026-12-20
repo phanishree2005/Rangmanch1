@@ -1,0 +1,18 @@
+export const CinemaTheme = {
+  bg: "#040406",
+  surface: "#0a0a10",
+  card: "#0f0f18",
+  cardElevated: "#151522",
+  gold: "#d4af61",
+  goldLight: "#fde68a",
+  goldMuted: "rgba(212, 175, 97, 0.16)",
+  goldBorder: "rgba(212, 175, 97, 0.32)",
+  emerald: "#34d399",
+  emeraldMuted: "rgba(52, 211, 153, 0.15)",
+  blue: "#60a5fa",
+  rose: "#fb7185",
+  text: "#f5f5f7",
+  textSecondary: "#9ca3af",
+  textMuted: "#6b7280",
+  border: "rgba(255, 255, 255, 0.08)",
+};
