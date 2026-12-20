@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import {
   Alert,
+  ImageBackground,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,9 +13,12 @@ import {
 import { CinemaTheme } from "@/constants/Theme";
 import { API_BASE_URL } from "@/lib/data";
 import { supabase } from "@/lib/supabase";
+import { SYNCED_IMAGES } from "@/lib/syncedAssets";
 
 export default function VaultAuthScreen() {
+  const [authMode, setAuthMode] = useState<"otp" | "password">("otp");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -27,6 +31,25 @@ export default function VaultAuthScreen() {
   const grossInr = Math.max(1, Number(escrowLakh) || 0) * 100000;
   const tdsInr = Math.round(grossInr * 0.1);
   const netInr = grossInr - tdsInr;
+
+  const handlePasswordLogin = async () => {
+    if (!email.trim() || !password) {
+      Alert.alert("Missing Fields", "Enter both email and password.");
+      return;
+    }
+    setLoadingAuth(true);
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
+    });
+    setLoadingAuth(false);
+    if (error || !data.user) {
+      Alert.alert("Sign-In Failed", error?.message || "Invalid credentials.");
+      return;
+    }
+    setUserEmail(data.user.email || email.trim());
+    Alert.alert("Signed In", "Welcome back to Rangmanch!");
+  };
 
   const handleSendOtp = async () => {
     if (!email.trim()) {
@@ -79,7 +102,7 @@ export default function VaultAuthScreen() {
         body: JSON.stringify({ aadhaarNumber: aadhaar }),
       });
     } catch {
-      // Sandbox fallback if local server isn't reachable from phone
+      // Sandbox fallback
     }
     setKycVerified(true);
     Alert.alert(
@@ -90,11 +113,37 @@ export default function VaultAuthScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {/* 1. Supabase Live Email OTP Auth */}
+      {/* Exact Website Auth Cinema Studio Banner */}
+      <ImageBackground
+        source={SYNCED_IMAGES.authCinemaStudio}
+        style={styles.bannerBg}
+        imageStyle={{ borderRadius: 18, opacity: 0.35 }}
+      >
+        <View style={styles.bannerOverlay}>
+          <Text style={styles.bannerTag}>ARTIST &amp; STUDIO ACCESS • SECURE PORTAL</Text>
+          <Text style={styles.bannerTitle}>Rangmanch Identity &amp; Escrow Vault</Text>
+        </View>
+      </ImageBackground>
+
+      {/* 1. Supabase Auth (Password + Live Email OTP) */}
       <View style={styles.card}>
-        <View style={styles.headerRow}>
-          <Ionicons name="mail-open-outline" size={18} color={CinemaTheme.emerald} />
-          <Text style={styles.cardTitle}>SUPABASE LIVE EMAIL OTP LOGIN</Text>
+        <View style={styles.modeRow}>
+          <TouchableOpacity
+            style={[styles.modeBtn, authMode === "otp" && styles.modeBtnActive]}
+            onPress={() => setAuthMode("otp")}
+          >
+            <Text style={[styles.modeText, authMode === "otp" && styles.modeTextActive]}>
+              Email OTP (Live)
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.modeBtn, authMode === "password" && styles.modeBtnActive]}
+            onPress={() => setAuthMode("password")}
+          >
+            <Text style={[styles.modeText, authMode === "password" && styles.modeTextActive]}>
+              Password Login
+            </Text>
+          </TouchableOpacity>
         </View>
 
         {userEmail ? (
@@ -102,6 +151,31 @@ export default function VaultAuthScreen() {
             <Text style={styles.signedInText}>✓ Signed in as {userEmail}</Text>
             <TouchableOpacity style={styles.outlineBtn} onPress={handleSignOut}>
               <Text style={styles.outlineBtnText}>SIGN OUT</Text>
+            </TouchableOpacity>
+          </View>
+        ) : authMode === "password" ? (
+          <View style={{ gap: 10 }}>
+            <TextInput
+              style={styles.input}
+              placeholder="name@domain.com"
+              placeholderTextColor={CinemaTheme.textMuted}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              value={email}
+              onChangeText={setEmail}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Password"
+              placeholderTextColor={CinemaTheme.textMuted}
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+            />
+            <TouchableOpacity style={styles.goldBtn} disabled={loadingAuth} onPress={handlePasswordLogin}>
+              <Text style={styles.goldBtnText}>
+                {loadingAuth ? "SIGNING IN..." : "SIGN IN"}
+              </Text>
             </TouchableOpacity>
           </View>
         ) : (
@@ -146,7 +220,7 @@ export default function VaultAuthScreen() {
       <View style={styles.card}>
         <View style={styles.headerRow}>
           <Ionicons name="finger-print-outline" size={18} color={CinemaTheme.gold} />
-          <Text style={styles.cardTitle}>CASHFREE AADHAAR OKYC VAULT</Text>
+          <Text style={styles.cardTitle}>DIGILOCKER &amp; CASHFREE AADHAAR KYC</Text>
         </View>
         <TextInput
           style={styles.input}
@@ -158,10 +232,7 @@ export default function VaultAuthScreen() {
           onChangeText={setAadhaar}
         />
         <TouchableOpacity
-          style={[
-            styles.goldBtn,
-            kycVerified && { backgroundColor: CinemaTheme.emerald },
-          ]}
+          style={[styles.goldBtn, kycVerified && { backgroundColor: CinemaTheme.emerald }]}
           onPress={handleAadhaarKyc}
         >
           <Text style={styles.goldBtnText}>
@@ -203,6 +274,16 @@ export default function VaultAuthScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: CinemaTheme.bg },
   content: { padding: 16, gap: 16, paddingBottom: 36 },
+  bannerBg: {
+    borderRadius: 18,
+    overflow: "hidden",
+    backgroundColor: "#0b0b12",
+    borderWidth: 1,
+    borderColor: CinemaTheme.goldBorder,
+  },
+  bannerOverlay: { padding: 18, backgroundColor: "rgba(4,4,6,0.65)" },
+  bannerTag: { color: CinemaTheme.gold, fontSize: 10, fontWeight: "800", letterSpacing: 1 },
+  bannerTitle: { color: "#fff", fontSize: 19, fontWeight: "800", marginTop: 4 },
   card: {
     backgroundColor: CinemaTheme.card,
     borderRadius: 18,
@@ -211,6 +292,19 @@ const styles = StyleSheet.create({
     borderColor: CinemaTheme.goldBorder,
     gap: 12,
   },
+  modeRow: { flexDirection: "row", gap: 8 },
+  modeBtn: {
+    flex: 1,
+    paddingVertical: 9,
+    borderRadius: 10,
+    backgroundColor: CinemaTheme.bg,
+    borderWidth: 1,
+    borderColor: CinemaTheme.border,
+    alignItems: "center",
+  },
+  modeBtnActive: { backgroundColor: CinemaTheme.goldMuted, borderColor: CinemaTheme.gold },
+  modeText: { color: CinemaTheme.textSecondary, fontSize: 11, fontWeight: "700" },
+  modeTextActive: { color: CinemaTheme.goldLight },
   headerRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   cardTitle: { color: CinemaTheme.goldLight, fontSize: 12, fontWeight: "800", letterSpacing: 0.9 },
   input: {

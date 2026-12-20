@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import {
   Alert,
+  Image,
   Modal,
   ScrollView,
   StyleSheet,
@@ -12,22 +13,66 @@ import {
 } from "react-native";
 import { CinemaTheme } from "@/constants/Theme";
 import { API_BASE_URL, MOBILE_CASTING_CALLS, type MobileCastingCall } from "@/lib/data";
+import { SYNCED_IMAGES } from "@/lib/syncedAssets";
 
 export default function CastingsScreen() {
   const [query, setQuery] = useState("");
+  const [castings, setCastings] = useState<MobileCastingCall[]>(MOBILE_CASTING_CALLS);
   const [selected, setSelected] = useState<MobileCastingCall | null>(null);
   const [applicantName, setApplicantName] = useState("");
   const [applicantEmail, setApplicantEmail] = useState("");
   const [auditionNote, setAuditionNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const filtered = MOBILE_CASTING_CALLS.filter(
+  const [postOpen, setPostOpen] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newProject, setNewProject] = useState("");
+  const [newLocation, setNewLocation] = useState("Mumbai, India");
+  const [newBudget, setNewBudget] = useState("₹18L – ₹30L");
+
+  const filtered = castings.filter(
     (c) =>
       c.title.toLowerCase().includes(query.toLowerCase()) ||
       c.project.toLowerCase().includes(query.toLowerCase()) ||
       c.location.toLowerCase().includes(query.toLowerCase()) ||
       c.language.toLowerCase().includes(query.toLowerCase())
   );
+
+  const handlePostCasting = async () => {
+    if (!newTitle.trim() || !newProject.trim()) {
+      Alert.alert("Missing Info", "Enter both Role Title and Project Name.");
+      return;
+    }
+    const created: MobileCastingCall = {
+      id: `cc-${Date.now()}`,
+      title: newTitle.trim(),
+      project: newProject.trim(),
+      projectType: "feature_film",
+      studio: "Rangmanch Studio Director",
+      location: newLocation.trim() || "Mumbai, India",
+      roleType: "Featured Lead",
+      budget: newBudget.trim() || "₹18L – ₹30L",
+      language: "Hindi • English",
+      deadline: "2027-02-15",
+      escrowVerified: true,
+      poster: SYNCED_IMAGES.antimPrahar,
+      description: `Live casting call for ${newTitle.trim()} in ${newProject.trim()}.`,
+    };
+    try {
+      await fetch(`${API_BASE_URL}/api/castings`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(created),
+      });
+    } catch {
+      // Offline/local fallback keeps UX instant
+    }
+    setCastings((prev) => [created, ...prev]);
+    setPostOpen(false);
+    setNewTitle("");
+    setNewProject("");
+    Alert.alert("Casting Published", `${created.title} is now live in Castings.`);
+  };
 
   const handleApply = async () => {
     if (!selected || !applicantName.trim() || !applicantEmail.trim()) {
@@ -47,7 +92,7 @@ export default function CastingsScreen() {
         }),
       });
     } catch {
-      // Offline/local fallback still confirms submission smoothly
+      // Offline fallback
     } finally {
       setSubmitting(false);
       Alert.alert(
@@ -70,33 +115,39 @@ export default function CastingsScreen() {
           value={query}
           onChangeText={setQuery}
         />
+        <TouchableOpacity style={styles.postChip} onPress={() => setPostOpen(true)}>
+          <Text style={styles.postChipText}>+ POST</Text>
+        </TouchableOpacity>
       </View>
 
       <ScrollView contentContainerStyle={styles.list}>
         {filtered.map((item) => (
           <View key={item.id} style={styles.card}>
-            <View style={styles.rowBetween}>
-              <Text style={styles.projectLabel}>{item.project.toUpperCase()}</Text>
-              <View style={styles.escrowBadge}>
-                <Ionicons name="lock-closed" size={10} color={CinemaTheme.emerald} />
-                <Text style={styles.escrowText}>CINTAA ESCROW</Text>
+            <Image source={item.poster} style={styles.poster} resizeMode="cover" />
+            <View style={styles.cardBody}>
+              <View style={styles.rowBetween}>
+                <Text style={styles.projectLabel}>{item.project.toUpperCase()}</Text>
+                <View style={styles.escrowBadge}>
+                  <Ionicons name="lock-closed" size={10} color={CinemaTheme.emerald} />
+                  <Text style={styles.escrowText}>CINTAA ESCROW</Text>
+                </View>
               </View>
+
+              <Text style={styles.title}>{item.title}</Text>
+              <Text style={styles.studio}>{item.studio}</Text>
+              <Text style={styles.desc}>{item.description}</Text>
+
+              <View style={styles.tagRow}>
+                <Text style={styles.tag}>{item.location}</Text>
+                <Text style={styles.tag}>{item.budget}</Text>
+                <Text style={styles.tag}>{item.language}</Text>
+              </View>
+
+              <TouchableOpacity style={styles.applyBtn} onPress={() => setSelected(item)}>
+                <Text style={styles.applyBtnText}>APPLY FOR ROLE</Text>
+                <Ionicons name="arrow-forward" size={14} color="#040406" />
+              </TouchableOpacity>
             </View>
-
-            <Text style={styles.title}>{item.title}</Text>
-            <Text style={styles.studio}>{item.studio}</Text>
-            <Text style={styles.desc}>{item.description}</Text>
-
-            <View style={styles.tagRow}>
-              <Text style={styles.tag}>{item.location}</Text>
-              <Text style={styles.tag}>{item.budget}</Text>
-              <Text style={styles.tag}>{item.language}</Text>
-            </View>
-
-            <TouchableOpacity style={styles.applyBtn} onPress={() => setSelected(item)}>
-              <Text style={styles.applyBtnText}>APPLY FOR ROLE</Text>
-              <Ionicons name="arrow-forward" size={14} color="#040406" />
-            </TouchableOpacity>
           </View>
         ))}
       </ScrollView>
@@ -138,14 +189,55 @@ export default function CastingsScreen() {
               onChangeText={setAuditionNote}
             />
 
-            <TouchableOpacity
-              style={styles.applyBtn}
-              disabled={submitting}
-              onPress={handleApply}
-            >
+            <TouchableOpacity style={styles.applyBtn} disabled={submitting} onPress={handleApply}>
               <Text style={styles.applyBtnText}>
                 {submitting ? "SUBMITTING..." : "SUBMIT AUDITION"}
               </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Post Live Casting Modal */}
+      <Modal visible={postOpen} animationType="slide" transparent>
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <View style={styles.rowBetween}>
+              <Text style={styles.modalTitle}>Post Live Casting Call</Text>
+              <TouchableOpacity onPress={() => setPostOpen(false)}>
+                <Ionicons name="close" size={22} color="#fff" />
+              </TouchableOpacity>
+            </View>
+            <TextInput
+              style={styles.input}
+              placeholder="Role Title (e.g. Inspector Arjun)"
+              placeholderTextColor={CinemaTheme.textMuted}
+              value={newTitle}
+              onChangeText={setNewTitle}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Project / Film Name"
+              placeholderTextColor={CinemaTheme.textMuted}
+              value={newProject}
+              onChangeText={setNewProject}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Location"
+              placeholderTextColor={CinemaTheme.textMuted}
+              value={newLocation}
+              onChangeText={setNewLocation}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Remuneration (e.g. ₹18L – ₹30L)"
+              placeholderTextColor={CinemaTheme.textMuted}
+              value={newBudget}
+              onChangeText={setNewBudget}
+            />
+            <TouchableOpacity style={styles.applyBtn} onPress={handlePostCasting}>
+              <Text style={styles.applyBtnText}>PUBLISH CASTING CALL</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -170,14 +262,18 @@ const styles = StyleSheet.create({
     borderColor: CinemaTheme.goldBorder,
   },
   searchInput: { flex: 1, color: "#fff", fontSize: 13 },
-  list: { padding: 16, paddingTop: 8, gap: 14, paddingBottom: 32 },
+  postChip: { backgroundColor: CinemaTheme.gold, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
+  postChipText: { color: "#040406", fontSize: 10, fontWeight: "800" },
+  list: { padding: 16, paddingTop: 8, gap: 16, paddingBottom: 32 },
   card: {
     backgroundColor: CinemaTheme.card,
     borderRadius: 18,
-    padding: 18,
+    overflow: "hidden",
     borderWidth: 1,
-    borderColor: CinemaTheme.border,
+    borderColor: CinemaTheme.goldBorder,
   },
+  poster: { width: "100%", height: 175 },
+  cardBody: { padding: 18 },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   projectLabel: { color: CinemaTheme.gold, fontSize: 10, fontWeight: "800", letterSpacing: 1 },
   escrowBadge: {
@@ -213,11 +309,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   applyBtnText: { color: "#040406", fontSize: 12, fontWeight: "800", letterSpacing: 0.6 },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.82)",
-    justifyContent: "flex-end",
-  },
+  modalBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.82)", justifyContent: "flex-end" },
   modalCard: {
     backgroundColor: CinemaTheme.surface,
     borderTopLeftRadius: 24,

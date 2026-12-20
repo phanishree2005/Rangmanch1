@@ -1,3 +1,6 @@
+import type { ImageSourcePropType } from "react-native";
+import { SYNCED_IMAGES } from "./syncedAssets";
+
 export const API_BASE_URL =
   process.env.EXPO_PUBLIC_API_URL || "http://localhost:3000";
 
@@ -5,6 +8,7 @@ export interface MobileCastingCall {
   id: string;
   title: string;
   project: string;
+  projectType: "feature_film" | "web_series" | "theatre" | "short_film" | "commercial" | "other";
   studio: string;
   location: string;
   roleType: string;
@@ -12,6 +16,7 @@ export interface MobileCastingCall {
   language: string;
   deadline: string;
   escrowVerified: boolean;
+  poster: ImageSourcePropType;
   description: string;
 }
 
@@ -25,6 +30,8 @@ export interface MobileTalent {
   kycVerified: boolean;
   cintaaId: string;
   matchScore: number;
+  accent: string;
+  photo: ImageSourcePropType;
 }
 
 export interface MobileStudioTool {
@@ -37,109 +44,159 @@ export interface MobileStudioTool {
   description: string;
 }
 
+// Exact match to DEMO_CASTING_CALLS in rangmanch/src/lib/data.ts
 export const MOBILE_CASTING_CALLS: MobileCastingCall[] = [
   {
     id: "cc-1",
-    title: "Meera Deshmukh (Lead Analyst)",
+    title: "Lead & Supporting Roles — 'Antim Prahar' (Feature Film)",
     project: "Antim Prahar",
-    studio: "Dharma & Rangmanch Originals",
+    projectType: "feature_film",
+    studio: "Starlight Casting Co.",
     location: "Mumbai / Kashmir",
-    roleType: "Lead Female (24–32)",
-    budget: "₹28L – ₹45L",
+    roleType: "Feature Film",
+    budget: "₹18L – ₹35L",
     language: "Hindi • Urdu • English",
     deadline: "2026-12-30",
     escrowVerified: true,
+    poster: SYNCED_IMAGES.antimPrahar,
     description:
-      "Sharp, emotionally restrained intelligence operative caught in a high-stakes border standoff. Requires crisp Urdu-Hindi diction.",
+      "Theatrical thriller feature production with CINTAA-verified remuneration escrow and DRM-watermarked character sides.",
   },
   {
     id: "cc-2",
-    title: "Inspector Vikramaditya",
-    project: "Operation Malabar",
-    studio: "Prithviraj Cinema Collective",
-    location: "Kochi / Chennai",
-    roleType: "Lead Male (30–40)",
-    budget: "₹35L – ₹55L",
-    language: "Malayalam • Tamil • Hindi",
+    title: "Ensemble Cast — 'Uncharted Waters' (Web Series, OTT)",
+    project: "Uncharted Waters",
+    projectType: "web_series",
+    studio: "Spectrum Productions",
+    location: "Kochi / Mumbai",
+    roleType: "OTT Web Series",
+    budget: "₹12L – ₹28L",
+    language: "Hindi • Malayalam • English",
     deadline: "2027-01-10",
     escrowVerified: true,
+    poster: SYNCED_IMAGES.unchartedWaters,
     description:
-      "Intensity-driven coastal crime thriller lead. Stunt coordination & underwater sequence readiness required.",
+      "8-episode OTT maritime mystery series seeking versatile ensemble leads with strong subtext and table-read command.",
   },
   {
     id: "cc-3",
-    title: "Tara (Classical Vocalist)",
-    project: "Kalaa — The Rhythm",
-    studio: "Excel Pan-India",
-    location: "Varanasi / Mumbai",
-    roleType: "Supporting Lead (20–27)",
-    budget: "₹12L – ₹18L",
-    language: "Hindi • Sanskrit • Bengali",
+    title: "Stage Actors — 'Manto Ki Duniya' (Theatre Production)",
+    project: "Manto Ki Duniya",
+    projectType: "theatre",
+    studio: "Resonance Theatre Group",
+    location: "Mumbai (Prithvi Stage)",
+    roleType: "Theatre",
+    budget: "₹2.5L – ₹6L",
+    language: "Hindi • Urdu",
     deadline: "2027-01-18",
     escrowVerified: true,
+    poster: SYNCED_IMAGES.mantoKiDuniya,
     description:
-      "Hindustani classical prodigy navigating fame and artistic integrity. Live vocal lip-sync proficiency preferred.",
+      "Acclaimed repertory stage drama seeking classical Urdu-Hindi voice projection and live auditorium presence.",
   },
   {
     id: "cc-4",
-    title: "Col. Vikram Roy",
-    project: "Sacred Shadows (Season 2)",
-    studio: "OTT Prime Originals",
-    location: "New Delhi / Ladakh",
-    roleType: "Antagonist (48–60)",
-    budget: "₹40L – ₹65L",
-    language: "Hindi • English",
-    deadline: "2027-01-25",
+    title: "Voice Artists — Animated Series (OTT)",
+    project: "Animated Series (OTT)",
+    projectType: "other",
+    studio: "NovaCast India",
+    location: "Hyderabad / Remote",
+    roleType: "Voice / Dubbing",
+    budget: "₹4L – ₹9L",
+    language: "Hindi • Tamil • Telugu",
+    deadline: "2027-01-22",
     escrowVerified: true,
+    poster: SYNCED_IMAGES.voiceArtists,
     description:
-      "Calculating intelligence director with quiet authority. Requires strong subtext and table-read command.",
+      "Pan-Indian animated OTT anthology requiring expressive multilingual character voiceover and dubbing mastery.",
+  },
+  {
+    id: "cc-5",
+    title: "Female Lead — 'Noor' (Regional Hindi Short Film)",
+    project: "Noor",
+    projectType: "short_film",
+    studio: "Spectrum Productions",
+    location: "Varanasi / Lucknow",
+    roleType: "Short Film",
+    budget: "₹1.8L – ₹4L",
+    language: "Hindi • Awadhi",
+    deadline: "2027-01-28",
+    escrowVerified: true,
+    poster: SYNCED_IMAGES.noorShortFilm,
+    description:
+      "Festival-bound independent short film exploring regional nuance and restrained emotional storytelling.",
+  },
+  {
+    id: "cc-6",
+    title: "Male Lead — 'Kal Ka Khiladi' (TV Commercial)",
+    project: "Kal Ka Khiladi",
+    projectType: "commercial",
+    studio: "Starlight Casting Co.",
+    location: "Mumbai / Delhi NCR",
+    roleType: "Commercial",
+    budget: "₹3L – ₹7.5L",
+    language: "Hindi • English",
+    deadline: "2027-02-05",
+    escrowVerified: true,
+    poster: SYNCED_IMAGES.kalKaKhiladi,
+    description:
+      "National broadcast TVC campaign seeking athletic, charismatic lead with crisp comic timing.",
   },
 ];
 
+// Exact match to PERFORMERS in rangmanch/src/app/talent/page.tsx (Protected Performers Preserved)
 export const MOBILE_TALENT_DIRECTORY: MobileTalent[] = [
   {
-    id: "tl-1",
-    name: "Ananya Sharma",
-    city: "Mumbai, MH",
+    id: "t-1",
+    name: "Shivam Jadhav",
+    city: "Mumbai, Maharashtra",
     languages: "Hindi, English, Marathi",
-    specialty: "Dramatic Lead • Classical Dance",
-    experience: "6 Features • 3 OTT Series",
+    specialty: "Screen Acting • Method Acting • Action / Stunts",
+    experience: "Lead Performer • Feature & OTT Ready • CINTAA Verified",
+    kycVerified: true,
+    cintaaId: "CINTAA-10101",
+    matchScore: 99,
+    accent: "#d4af61",
+    photo: SYNCED_IMAGES.shivam,
+  },
+  {
+    id: "t-2",
+    name: "Ananya Sharma",
+    city: "Mumbai, Maharashtra",
+    languages: "Hindi, English, Marathi",
+    specialty: "Classical Dance • Method Acting • Bharatanatyam",
+    experience: "4 Films • 2 OTT Leads • FTII Trained",
     kycVerified: true,
     cintaaId: "CINTAA-88412",
     matchScore: 97,
+    accent: "#818cf8",
+    photo: SYNCED_IMAGES.ananya,
   },
   {
-    id: "tl-2",
-    name: "Kabir Mehta",
-    city: "New Delhi / Mumbai",
-    languages: "Hindi, Punjabi, Urdu",
-    specialty: "Action / Thriller • Martial Arts",
-    experience: "9 Features • 42 Commercials",
+    id: "t-3",
+    name: "Rohan Kapoor",
+    city: "Delhi, Delhi NCR",
+    languages: "Hindi, English, Punjabi, Urdu",
+    specialty: "Stage Monologue • Theatre Acting • Live Anchoring",
+    experience: "Auditorium Soloist • Live Stage • CINTAA Certified",
     kycVerified: true,
     cintaaId: "CINTAA-74109",
     matchScore: 95,
+    accent: "#ef4444",
+    photo: SYNCED_IMAGES.rohan,
   },
   {
-    id: "tl-3",
+    id: "t-4",
     name: "Meera Nair",
-    city: "Kochi / Chennai",
-    languages: "Malayalam, Tamil, Hindi, Telugu",
-    specialty: "Pan-Indian Method • Dubbing Artist",
-    experience: "11 Features • National Award Nom.",
+    city: "Kochi, Kerala",
+    languages: "Malayalam, Tamil, Hindi, English",
+    specialty: "Kathakali • Mohiniyattam • Contemporary Dance",
+    experience: "State Award Nom. • 6 Films • Dance Virtuoso",
     kycVerified: true,
     cintaaId: "AMMA-39201",
     matchScore: 98,
-  },
-  {
-    id: "tl-4",
-    name: "Aarav Deshmukh",
-    city: "Pune / Mumbai",
-    languages: "Marathi, Hindi, English",
-    specialty: "Character / Theatre • Dialect Coach",
-    experience: "14 Theatre Productions • 4 Films",
-    kycVerified: true,
-    cintaaId: "CINTAA-91044",
-    matchScore: 92,
+    accent: "#34d399",
+    photo: SYNCED_IMAGES.meera,
   },
 ];
 
@@ -215,41 +272,5 @@ export const MOBILE_STUDIO_TOOLS: MobileStudioTool[] = [
     badge: "FEATURE 115",
     accent: "#60a5fa",
     description: "Gemini AI scan against CBFC 2024 U / UA 16+ / A guidelines.",
-  },
-  {
-    id: 127,
-    module: 24,
-    title: "Netflix / Prime IMF QC Validator",
-    category: "OTT Delivery",
-    badge: "FEATURE 127",
-    accent: "#34d399",
-    description: "Checks 4K HDR10, Atmos 5.1.4 & PSE Harding flash compliance.",
-  },
-  {
-    id: 131,
-    module: 25,
-    title: "Zero-Plastic Film Set ESG Tracker",
-    category: "Green Cinema",
-    badge: "FEATURE 131",
-    accent: "#34d399",
-    description: "Tracks BESS battery generators & tCO2e carbon reduction on set.",
-  },
-  {
-    id: 133,
-    module: 25,
-    title: "12-Hour Crew Turnaround Monitor",
-    category: "Crew Welfare",
-    badge: "FEATURE 133",
-    accent: "#60a5fa",
-    description: "Enforces FWICE & CINTAA 12-hour rest intervals between wraps.",
-  },
-  {
-    id: 135,
-    module: 25,
-    title: "Post-Wrap Residual & TDS Audit",
-    category: "Residuals",
-    badge: "FEATURE 135",
-    accent: "#a78bfa",
-    description: "Reconciles quarterly OTT royalties and Form 16A Section 194J TDS.",
   },
 ];
