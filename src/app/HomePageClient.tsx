@@ -258,10 +258,12 @@ export default function HomePageClient() {
             style={{
               width: "100%",
               maxWidth: "620px",
+              boxSizing: "border-box",
+              overflow: "hidden",
               display: "flex",
               alignItems: "center",
               gap: "8px",
-              padding: "8px",
+              padding: "6px",
               borderRadius: "9999px",
               backgroundColor: "rgba(255,255,255,0.05)",
               border: "1px solid rgba(255,255,255,0.14)",
@@ -270,25 +272,36 @@ export default function HomePageClient() {
             }}
           >
             <Search
-              size={18}
+              size={16}
               color="#d4af61"
-              style={{ marginLeft: "12px", flexShrink: 0 }}
+              style={{ marginLeft: "10px", flexShrink: 0 }}
             />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search roles, projects (e.g. Antim Prahar, Lead Actor)..."
+              placeholder="Search roles, projects..."
               style={{
                 flex: 1,
+                minWidth: 0,
+                width: "100%",
                 background: "transparent",
                 border: "none",
                 outline: "none",
                 color: "#ffffff",
-                fontSize: "14px",
+                fontSize: "13px",
               }}
             />
-            <button type="submit" className="btn-cinema-gold" style={{ flexShrink: 0, height: "44px", padding: "0 24px" }}>
+            <button
+              type="submit"
+              className="btn-cinema-gold"
+              style={{
+                flexShrink: 0,
+                height: "40px",
+                padding: "0 16px",
+                fontSize: "11px",
+              }}
+            >
               Search Roles
             </button>
           </form>
