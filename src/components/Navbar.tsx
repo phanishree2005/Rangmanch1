@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   Menu,
@@ -10,14 +10,26 @@ import {
   Film,
   Search,
   User,
+  LogOut,
+  Settings,
 } from "lucide-react";
 import { useUser, useAuthStore, getDashboardRoute } from "@/lib/auth";
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const user = useUser();
+  const { logout } = useAuthStore();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+
+  const handleLogout = () => {
+    logout();
+    setAccountMenuOpen(false);
+    setMobileOpen(false);
+    router.push("/login");
+  };
 
   return (
     <header className="sticky top-0 z-40 w-full bg-[#040406]/95 backdrop-blur-2xl border-b border-white/[0.08]">
@@ -255,23 +267,91 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* User Avatar linking to Performer Dashboard */}
-          <Link
-            href="/dashboard/talent"
-            title="Performer Studio & Media Vault"
-            className="w-8 h-8 rounded-full overflow-hidden border border-[#d4af61]/60 shrink-0 hover:scale-110 hover:border-[#d4af61] transition-all cursor-pointer"
-          >
-            <img
-              src="/photos/real_03.jpg"
-              alt="Shivam Jadhav — Performer Profile"
-              className="w-full h-full object-cover"
-            />
-          </Link>
+          {/* Dynamic User Account Menu / Avatar */}
+          {user ? (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setAccountMenuOpen(!accountMenuOpen)}
+                title={`${user.name} (${user.email})`}
+                className="w-9 h-9 rounded-full overflow-hidden border border-[#d4af61]/70 shrink-0 hover:scale-105 hover:border-[#d4af61] transition-all cursor-pointer bg-[#12121c] flex items-center justify-center p-0"
+              >
+                {user.avatar ? (
+                  <img
+                    src={user.avatar}
+                    alt={user.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span className="text-xs font-extrabold text-[#d4af61]">
+                    {user.name.charAt(0).toUpperCase()}
+                  </span>
+                )}
+              </button>
+
+              {accountMenuOpen && (
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "44px",
+                    right: "0",
+                    width: "240px",
+                    backgroundColor: "#0a0a12",
+                    border: "1px solid rgba(212,175,97,0.35)",
+                    borderRadius: "14px",
+                    boxShadow: "0 20px 40px rgba(0,0,0,0.88)",
+                    padding: "12px",
+                    zIndex: 110,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "6px",
+                  }}
+                >
+                  <div className="pb-2 mb-1 border-b border-white/10">
+                    <div className="text-xs font-bold text-white truncate">{user.name}</div>
+                    <div className="text-[10px] font-mono text-neutral-400 truncate">{user.email}</div>
+                  </div>
+                  <Link
+                    href={getDashboardRoute(user.role)}
+                    onClick={() => setAccountMenuOpen(false)}
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-neutral-200 hover:bg-white/5"
+                  >
+                    <User size={14} className="text-[#d4af61]" />
+                    <span>My Studio Dashboard</span>
+                  </Link>
+                  <Link
+                    href="/settings"
+                    onClick={() => setAccountMenuOpen(false)}
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-neutral-200 hover:bg-white/5"
+                  >
+                    <Settings size={14} className="text-[#d4af61]" />
+                    <span>Change Profile Photo &amp; Settings</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-rose-400 hover:bg-rose-500/10 text-left w-full border-none bg-transparent cursor-pointer"
+                  >
+                    <LogOut size={14} />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              title="Sign In"
+              className="w-8 h-8 rounded-full border border-[#d4af61]/50 shrink-0 hover:border-[#d4af61] transition-all flex items-center justify-center text-[#d4af61] bg-white/5"
+            >
+              <User size={15} />
+            </Link>
+          )}
 
           {/* Audition Now CTA Button */}
           <Link
             href="/casting-calls"
-            className="btn-cinema-gold text-xs py-2.5 px-6 shrink-0"
+            className="btn-cinema-gold text-xs py-2.5 px-6 shrink-0 hidden sm:inline-flex"
           >
             <span>Audition Now</span>
           </Link>
@@ -297,8 +377,28 @@ export default function Navbar() {
           <Link href="/dashboard/talent" onClick={() => setMobileOpen(false)} className="block py-2 text-[#d4af61] font-bold">Upload Reel &amp; Studio</Link>
           <Link href="/verification" onClick={() => setMobileOpen(false)} className="block py-2 text-neutral-300 hover:text-white">Verified Guild</Link>
           <div className="pt-4 border-t border-white/10 flex flex-col gap-3">
-            <Link href="/dashboard/talent" onClick={() => setMobileOpen(false)} className="btn-cinema-gold py-3 justify-center">Performer Media Vault</Link>
-            <Link href="/login" onClick={() => setMobileOpen(false)} className="btn-cinema-ghost py-3 justify-center">Sign In</Link>
+            {user ? (
+              <>
+                <div className="text-[11px] font-mono text-[#d4af61]">
+                  SIGNED IN: {user.name} ({user.email})
+                </div>
+                <Link href="/settings" onClick={() => setMobileOpen(false)} className="btn-cinema-gold py-3 justify-center">
+                  Change Profile Photo &amp; Settings
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="btn-cinema-ghost py-3 justify-center text-rose-400 border-rose-500/30"
+                >
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href="/dashboard/talent" onClick={() => setMobileOpen(false)} className="btn-cinema-gold py-3 justify-center">Performer Media Vault</Link>
+                <Link href="/login" onClick={() => setMobileOpen(false)} className="btn-cinema-ghost py-3 justify-center">Sign In</Link>
+              </>
+            )}
           </div>
         </div>
       )}

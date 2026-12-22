@@ -27,7 +27,29 @@ import {
 import { useAuthStore } from "@/lib/auth";
 
 export default function AccountSettingsPage() {
-  const { user } = useAuthStore();
+  const { user, updateUser, logout } = useAuthStore();
+  const [photoSaved, setPhotoSaved] = useState(false);
+
+  const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      if (!dataUrl) return;
+      updateUser({ avatar: dataUrl });
+      if (user) {
+        fetch("/api/auth/sync-profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...user, avatar: dataUrl }),
+        }).catch(() => {});
+      }
+      setPhotoSaved(true);
+      setTimeout(() => setPhotoSaved(false), 3000);
+    };
+    reader.readAsDataURL(file);
+  };
 
   const [activeTab, setActiveTab] = useState<
     "privacy" | "twoFactor" | "agency" | "dpdp" | "sessions"
@@ -171,6 +193,46 @@ export default function AccountSettingsPage() {
                   </p>
                 </div>
                 <span className="badge badge-gold text-[10px]">VISIBILITY MATRIX</span>
+              </div>
+
+              {/* Live Profile Photo & Account Bar */}
+              <div className="p-4 rounded-2xl bg-black/40 border border-[#d4af61]/30 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-full overflow-hidden border border-[#d4af61] bg-[#12121c] flex items-center justify-center shrink-0">
+                    {user?.avatar ? (
+                      <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="text-lg font-bold text-[#d4af61]">
+                        {user?.name?.charAt(0).toUpperCase() || "R"}
+                      </span>
+                    )}
+                  </div>
+                  <div>
+                    <div className="text-sm font-bold text-white">{user?.name || "Guest User"}</div>
+                    <div className="text-xs font-mono text-neutral-400">{user?.email || "Not signed in"}</div>
+                    {photoSaved && (
+                      <div className="text-[11px] font-mono text-emerald-400 mt-1">
+                        ✓ Profile photo updated!
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 flex-wrap">
+                  <label className="btn-cinema-gold text-xs px-4 py-2 cursor-pointer">
+                    <span>Upload Profile Photo</span>
+                    <input type="file" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
+                  </label>
+                  {user && (
+                    <button
+                      type="button"
+                      onClick={() => logout()}
+                      className="btn-cinema-ghost text-xs px-4 py-2 text-rose-400 border-rose-500/30"
+                    >
+                      <LogOut size={14} />
+                      <span>Sign Out</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* 3 Visibility Modes */}
