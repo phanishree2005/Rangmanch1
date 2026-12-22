@@ -24,7 +24,7 @@ export default function LoginPage() {
   const router = useRouter();
   const { login, sendEmailOtp, verifyEmailOtp, isLoading, error, clearError } = useAuthStore();
 
-  const [authMode, setAuthMode] = useState<"password" | "otp">("password");
+  const [authMode, setAuthMode] = useState<"password" | "otp">("otp");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [otpCode, setOtpCode] = useState("");
@@ -386,30 +386,6 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    setAuthMode("password");
-                    setFormError("");
-                    setOtpStatus("");
-                    clearError();
-                  }}
-                  style={{
-                    padding: "9px 12px",
-                    borderRadius: "9px",
-                    border: "none",
-                    cursor: "pointer",
-                    fontSize: "11px",
-                    fontFamily: "monospace",
-                    fontWeight: 700,
-                    letterSpacing: "0.08em",
-                    textTransform: "uppercase",
-                    backgroundColor: authMode === "password" ? "rgba(212,175,97,0.18)" : "transparent",
-                    color: authMode === "password" ? "#f4e2b8" : "#8a8a9a",
-                  }}
-                >
-                  Password Login
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
                     setAuthMode("otp");
                     setFormError("");
                     setOtpStatus("");
@@ -429,7 +405,31 @@ export default function LoginPage() {
                     color: authMode === "otp" ? "#34d399" : "#8a8a9a",
                   }}
                 >
-                  Email OTP (Live)
+                  Email OTP
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode("password");
+                    setFormError("");
+                    setOtpStatus("");
+                    clearError();
+                  }}
+                  style={{
+                    padding: "9px 12px",
+                    borderRadius: "9px",
+                    border: "none",
+                    cursor: "pointer",
+                    fontSize: "11px",
+                    fontFamily: "monospace",
+                    fontWeight: 700,
+                    letterSpacing: "0.08em",
+                    textTransform: "uppercase",
+                    backgroundColor: authMode === "password" ? "rgba(212,175,97,0.18)" : "transparent",
+                    color: authMode === "password" ? "#f4e2b8" : "#8a8a9a",
+                  }}
+                >
+                  Password
                 </button>
               </div>
 
@@ -533,9 +533,6 @@ export default function LoginPage() {
                       >
                         Password
                       </label>
-                      <span style={{ fontSize: "10px", fontFamily: "monospace", color: "#606070" }}>
-                        DEMO: <strong style={{ color: "#d4af61" }}>demo1234</strong>
-                      </span>
                     </div>
                     <div
                       style={{
@@ -667,77 +664,42 @@ export default function LoginPage() {
                     : authMode === "otp"
                     ? otpSent
                       ? "VERIFY OTP & SIGN IN"
-                      : "SEND REAL EMAIL OTP"
+                      : "SEND OTP CODE"
                     : "SIGN IN"}
                   <ArrowRight size={14} />
                 </button>
               </form>
 
-              {/* Quick Demo Access Pills */}
+              {/* Clean Production Account Footer */}
               <div
                 style={{
                   marginTop: "24px",
-                  paddingTop: "20px",
+                  paddingTop: "18px",
                   borderTop: "1px solid rgba(255,255,255,0.08)",
                   display: "flex",
-                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  flexWrap: "wrap",
                   gap: "10px",
                 }}
               >
-                <span
+                <span style={{ fontSize: "11px", color: "#8a8a9a", fontFamily: "monospace" }}>
+                  SECURED BY SUPABASE AUTH
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleSelectDemo(DEMO_ACCOUNTS[0].email, DEMO_ACCOUNTS[0].password)}
                   style={{
+                    background: "none",
+                    border: "none",
+                    color: "#606070",
                     fontSize: "10px",
                     fontFamily: "monospace",
-                    textTransform: "uppercase",
-                    letterSpacing: "0.15em",
-                    color: "#8a8a9a",
-                    textAlign: "center",
-                    display: "block",
+                    cursor: "pointer",
                   }}
                 >
-                  ✦ 1-CLICK DEMO REVIEWER LOGINS
-                </span>
-
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
-                  {DEMO_ACCOUNTS.slice(0, 2).map((acc) => (
-                    <button
-                      key={acc.email}
-                      type="button"
-                      onClick={() => handleSelectDemo(acc.email, acc.password)}
-                      style={{
-                        padding: "10px 12px",
-                        borderRadius: "10px",
-                        backgroundColor: "#07070b",
-                        border: "1px solid rgba(255,255,255,0.1)",
-                        cursor: "pointer",
-                        textAlign: "left",
-                        transition: "all 0.2s ease",
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.borderColor = "rgba(212,175,97,0.5)";
-                        e.currentTarget.style.backgroundColor = "rgba(212,175,97,0.08)";
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)";
-                        e.currentTarget.style.backgroundColor = "#07070b";
-                      }}
-                    >
-                      <div style={{ fontSize: "12px", fontWeight: 700, color: "#ffffff" }}>
-                        {acc.user.name}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: "10px",
-                          fontFamily: "monospace",
-                          color: "#d4af61",
-                          textTransform: "capitalize",
-                        }}
-                      >
-                        {acc.user.role.replace("_", " ")}
-                      </div>
-                    </button>
-                  ))}
-                </div>
+                  Reviewer Quick-Fill
+                </button>
               </div>
 
               {/* Switch to Signup */}
